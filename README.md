@@ -4,10 +4,9 @@
 
 ## Структура
 ```
-pages/base_page.py   — BasePage: общие методы (open, click, type, find)
-pages/login_page.py  — LoginPage: локаторы и шаги входа
-tests/test_login.py  — позитивный тест: после входа видна кнопка Sign out
-conftest.py          — фикстуры driver и credentials
+pages/login_page.py  — LoginPage: локаторы и шаги входа (по образцу QA89_Phonebook)
+tests/test_login.py  — позитивный тест: окно успеха и кнопка Log out
+conftest.py          — фикстуры driver (сразу открывает сайт) и credentials
 LOCATORS.md          — список локаторов сценария входа
 ```
 
@@ -16,4 +15,4 @@ LOCATORS.md          — список локаторов сценария вхо
 2. Создать виртуальное окружение и выполнить `pip install -r requirements.txt`.
 3. Скопировать `.env.example` в `.env` и вписать email и пароль своего аккаунта IlCarro
    (файл `.env` не попадает в Git).
-4. Запустить `pytest` или нажать ▶ рядом с `test_login_positive`.
+4. Запустить `pytest` или нажать ▶ рядом с `test_login_success`.

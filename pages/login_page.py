@@ -1,59 +1,47 @@
+from selenium.common import TimeoutException
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions
+from selenium.webdriver.support.wait import WebDriverWait
 
-from pages.base_page import BasePage
 
-
-class LoginPage(BasePage):
-    BASE_URL = "https://icarro-v1.netlify.app/search?page=0&size=10"
-
-    # Локаторы (см. LOCATORS.md)
-    LOGIN_LINK = (By.CSS_SELECTOR, "a[href='/login']")
+class LoginPage:
+    LOGIN_NAV_LINK = (By.CSS_SELECTOR, "a[href='/login']")
     EMAIL_INPUT = (By.CSS_SELECTOR, "input[name='username']")
     PASSWORD_INPUT = (By.CSS_SELECTOR, "input[name='password']")
-    YALLA_BUTTON = (By.XPATH, "//button[normalize-space()='Y’alla!']")
+    YALLA_BTN = (By.XPATH, "//button[normalize-space()='Y’alla!']")
     SUCCESS_TITLE = (By.TAG_NAME, "h3")
-    OK_BUTTON = (By.XPATH, "//button[normalize-space()='OK' or normalize-space()='Ok']")
-    SIGN_OUT_BUTTON = (
-        By.XPATH,
-        "//*[self::a or self::button]"
-        "[normalize-space()='Sign out' or normalize-space()='Log out' or normalize-space()='Logout']",
-    )
+    # «OK» в окне успеха — это ссылка <a>, а не <button>
+    OK_BTN = (By.XPATH, "//*[self::a or self::button][normalize-space()='OK' or normalize-space()='Ok']")
+    LOG_OUT_BTN = (By.XPATH, "//button[normalize-space()='Log out']")
 
-    def open_home(self):
-        self.open(self.BASE_URL)
-        return self
+    def __init__(self, driver):
+        self.driver = driver
 
-    def click_login_link(self):
-        self.click(self.LOGIN_LINK)
-        return self
+    def open_login_form(self):
+        self.driver.find_element(*self.LOGIN_NAV_LINK).click()
 
-    def enter_email(self, email: str):
-        self.type(self.EMAIL_INPUT, email)
-        return self
+    def fill_email(self, email):
+        self.driver.find_element(*self.EMAIL_INPUT).clear()
+        self.driver.find_element(*self.EMAIL_INPUT).send_keys(email)
 
-    def enter_password(self, password: str):
-        self.type(self.PASSWORD_INPUT, password)
-        return self
+    def fill_password(self, password):
+        self.driver.find_element(*self.PASSWORD_INPUT).clear()
+        self.driver.find_element(*self.PASSWORD_INPUT).send_keys(password)
 
-    def click_yalla(self):
-        self.click(self.YALLA_BUTTON)
-        return self
+    def submit_login(self):
+        self.driver.find_element(*self.YALLA_BTN).click()
 
-    def get_success_message(self) -> str:
-        return self.get_text(self.SUCCESS_TITLE)
+    def get_success_message(self):
+        return self.driver.find_element(*self.SUCCESS_TITLE).text
 
     def close_success_dialog(self):
-        self.click(self.OK_BUTTON)
-        return self
+        self.driver.find_element(*self.OK_BTN).click()
 
-    def login(self, email: str, password: str):
-        """Полный сценарий входа: Login -> email -> password -> Y'alla! -> OK."""
-        self.click_login_link()
-        self.enter_email(email)
-        self.enter_password(password)
-        self.click_yalla()
-        self.close_success_dialog()
-        return self
-
-    def is_sign_out_displayed(self) -> bool:
-        return self.is_displayed(self.SIGN_OUT_BUTTON)
+    def is_logged_in(self):
+        try:
+            WebDriverWait(self.driver, 5).until(
+                expected_conditions.visibility_of_element_located(self.LOG_OUT_BTN)
+            )
+            return True
+        except TimeoutException:
+            return False
